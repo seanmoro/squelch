@@ -9,6 +9,15 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **faster-whisper as a first-class transcription engine.** Admin detects
+  go-whisper vs faster-whisper from the sidecar, shows the real engine and
+  live model in the Transcription banner, and switches the Models catalogue
+  to CT2 ids (`small.en`, …) when faster-whisper answers. A reference CPU
+  sidecar lives under `docker/faster-whisper` with
+  `docker-compose.faster-whisper.yml` for hosts without AVX. Sidecar URL
+  replaces the old go-whisper-only label; single-model fronts stay
+  select-only, while the in-repo image can download and delete CT2 models
+  from Admin.
 - **Keyword alerts after transcription.** Configure rules (patterns, optional
   systems and talkgroups, cooldown) and targets (Slack, ESP-style display, or
   generic JSON) under **Admin → Keyword alerts**. When a transcript is stored,
