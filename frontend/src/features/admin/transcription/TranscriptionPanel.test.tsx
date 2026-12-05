@@ -87,6 +87,9 @@ describe("TranscriptionPanel", () => {
       minDurationMs: 0,
       connected: true,
       version: "0.9.2",
+      engine: "go-whisper",
+      sidecarModel: "ggml-small.en-tdrz",
+      canManageModels: true,
       latencyMs: 12,
       error: "",
       workers: 2,
@@ -114,6 +117,9 @@ describe("TranscriptionPanel", () => {
         { id: "ggml-base.en", object: "model", path: "b", created: now, owned_by: "whisper" },
       ],
       downloads: [{ model: "ggml-medium.en", current: 62, total: 100, percent: 62 }],
+      engine: "go-whisper",
+      sidecarModel: "ggml-small.en-tdrz",
+      canManageModels: true,
     };
     jobs = [
       { callId: 1, status: "failed", error: "sidecar timed out", model: "ggml-small.en-tdrz", durationMs: 30000, createdAt: now - 60, finishedAt: now - 30, callTime: now - 120, callDurationMs: 48000, systemLabel: "Lake", talkgroupNumber: 101, talkgroupLabel: "LCSO Disp" },
@@ -173,10 +179,35 @@ describe("TranscriptionPanel", () => {
     ]);
     expect(await screen.findByRole("status", { name: "" })).toBeTruthy();
 
-    await user.type(screen.getByLabelText("go-whisper URL"), "x");
-    expect(bar.getByText(/Changed:/).closest("p")).toHaveTextContent("go-whisper URL");
+    await user.type(screen.getByLabelText("Sidecar URL"), "x");
+    expect(bar.getByText(/Changed:/).closest("p")).toHaveTextContent("Sidecar URL");
     await user.click(bar.getByRole("button", { name: "Discard" }));
-    expect(screen.getByLabelText("go-whisper URL")).toHaveValue("http://whisper:9673");
+    expect(screen.getByLabelText("Sidecar URL")).toHaveValue("http://whisper:9673");
+  });
+
+  it("shows faster-whisper engine and live model when the sidecar reports them", () => {
+    status = {
+      ...status,
+      model: "ggml-base",
+      engine: "faster-whisper",
+      sidecarModel: "small.en",
+      canManageModels: false,
+      version: "",
+    };
+    models = {
+      models: [{ id: "small.en", object: "model", path: "faster-whisper", created: now, owned_by: "faster-whisper" }],
+      downloads: [],
+      engine: "faster-whisper",
+      sidecarModel: "small.en",
+      canManageModels: false,
+    };
+    renderPanel("/admin/transcription?tab=models");
+    expect(screen.getByRole("status", { name: "Sidecar connection" })).toHaveTextContent(
+      "Connected to http://whisper:9673 · faster-whisper · model small.en · 2 workers",
+    );
+    expect(screen.getByText(/Connected engine:/)).toHaveTextContent("faster-whisper");
+    expect(screen.getByRole("table", { name: "Models" })).toHaveTextContent("small.en");
+    expect(screen.queryByRole("button", { name: "Download" })).toBeNull();
   });
 
   it("explains speaker turns and disables them without a tdrz model", () => {
@@ -229,7 +260,7 @@ describe("TranscriptionPanel", () => {
   });
 
   it("reports a model list failure in words", () => {
-    modelsError = "go-whisper at http://whisper:9673: nothing is listening at that address";
+    modelsError = "sidecar at http://whisper:9673: nothing is listening at that address";
     renderPanel("/admin/transcription?tab=models");
     expect(screen.getByRole("alert")).toHaveTextContent("The model list could not be read");
   });
