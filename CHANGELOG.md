@@ -27,6 +27,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Fixed
 
+- **Keyword alert cooldown of `0` means no cooldown.** Saving `0` used to be
+  rewritten to the 120s default (API create/update, restore import, and the
+  matcher). `0` is now stored and applied as no per-talkgroup cooldown; new
+  rules in Admin still default to 120s.
 - **Stuck queued transcriptions can be retried from the Jobs page.** Failed
   and skipped calls already had a Retry button; a call that stayed
   `queued` (for example after an enqueue was cancelled while Whisper was
