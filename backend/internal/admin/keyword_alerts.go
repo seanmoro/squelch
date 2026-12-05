@@ -66,9 +66,6 @@ func (r *keywordRuleRequest) check() error {
 	if r.CooldownSec < 0 {
 		return UserError("cooldown must be zero or more seconds")
 	}
-	if r.CooldownSec == 0 {
-		r.CooldownSec = 120
-	}
 	return nil
 }
 

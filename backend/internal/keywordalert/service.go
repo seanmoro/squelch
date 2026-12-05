@@ -164,11 +164,7 @@ func (s *Service) Evaluate(ctx context.Context, call CallMeta, text string) {
 			}
 		}
 		if sent {
-			sec := rule.CooldownSec
-			if sec <= 0 {
-				sec = 120
-			}
-			s.cool.Set(key, time.Duration(sec)*time.Second)
+			s.cool.Set(key, time.Duration(rule.CooldownSec)*time.Second)
 		}
 	}
 }

@@ -503,7 +503,7 @@ func (o *Operations) ImportConfig(ctx context.Context, params json.RawMessage, c
 				continue
 			}
 			cooldown := r.CooldownSec
-			if cooldown <= 0 {
+			if cooldown < 0 {
 				cooldown = 120
 			}
 			created := r.CreatedAt

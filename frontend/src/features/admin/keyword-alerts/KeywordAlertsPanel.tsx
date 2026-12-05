@@ -491,7 +491,15 @@ function RuleForm({
       <div className="flex flex-wrap gap-3">
         <label className="form-control w-32">
           <span className="label-text">Cooldown (s)</span>
-          <input type="number" min={0} className="input input-bordered" value={cooldownSec} onChange={(e) => setCooldownSec(Number(e.target.value) || 0)} />
+          <input
+            type="number"
+            min={0}
+            className="input input-bordered"
+            value={cooldownSec}
+            aria-label="Cooldown in seconds; 0 means no cooldown"
+            onChange={(e) => setCooldownSec(Number(e.target.value) || 0)}
+          />
+          <span className="label-text-alt text-base-content/60">0 = none</span>
         </label>
         <label className="form-control w-24">
           <span className="label-text">Order</span>
