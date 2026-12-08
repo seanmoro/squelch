@@ -95,6 +95,7 @@ func (o *Operations) UnitsCreate(ctx context.Context, params json.RawMessage, ca
 	}
 	slog.Info("admin: unit created", "id", unit.ID, "unit_id", unit.UnitID, "by", callerID)
 	o.broadcastAdminEvent("units.updated", nil)
+	o.broadcastCFG(ctx)
 	return mapUnit(unit), nil
 }
 
@@ -136,6 +137,7 @@ func (o *Operations) UnitsUpdate(ctx context.Context, params json.RawMessage, ca
 	}
 	slog.Info("admin: unit updated", "id", unit.ID, "unit_id", unit.UnitID, "by", callerID)
 	o.broadcastAdminEvent("units.updated", nil)
+	o.broadcastCFG(ctx)
 	return mapUnit(unit), nil
 }
 
@@ -160,5 +162,6 @@ func (o *Operations) UnitsDelete(ctx context.Context, params json.RawMessage, ca
 	}
 	slog.Info("admin: unit deleted", "id", req.ID, "by", callerID)
 	o.broadcastAdminEvent("units.updated", nil)
+	o.broadcastCFG(ctx)
 	return map[string]bool{"ok": true}, nil
 }

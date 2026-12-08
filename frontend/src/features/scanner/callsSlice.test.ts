@@ -5,10 +5,12 @@ import {
   toggleTalkgroupFilter,
   toggleGroupFilter,
   toggleTagFilter,
+  toggleUnitFilter,
   setSystemFilters,
   setTalkgroupFilters,
   setGroupFilters,
   setTagFilters,
+  setUnitFilters,
   setDateFrom,
   setDateTo,
   setSort,
@@ -79,6 +81,26 @@ describe("callsSlice", () => {
     it("resets page to 1", () => {
       let state = reducer(undefined, setPage(4));
       state = reducer(state, toggleGroupFilter("Fire"));
+      expect(state.page).toBe(1);
+    });
+  });
+
+  describe("toggleUnitFilter / setUnitFilters", () => {
+    it("toggles unit RIDs", () => {
+      let state = reducer(undefined, toggleUnitFilter(3228192));
+      expect(state.unitIds).toEqual([3228192]);
+      state = reducer(state, toggleUnitFilter(3228192));
+      expect(state.unitIds).toEqual([]);
+    });
+
+    it("sets unit RIDs in bulk", () => {
+      const state = reducer(undefined, setUnitFilters([1, 2]));
+      expect(state.unitIds).toEqual([1, 2]);
+    });
+
+    it("resets page to 1", () => {
+      let state = reducer(undefined, setPage(6));
+      state = reducer(state, toggleUnitFilter(99));
       expect(state.page).toBe(1);
     });
   });
@@ -235,6 +257,7 @@ describe("callsSlice", () => {
       state = reducer(state, toggleTalkgroupFilter(2));
       state = reducer(state, toggleGroupFilter("Police"));
       state = reducer(state, toggleTagFilter("Law"));
+      state = reducer(state, toggleUnitFilter(3228192));
       state = reducer(state, setDateFrom("2025-01-01"));
       state = reducer(state, setDateTo("2025-12-31"));
       state = reducer(state, setSort("asc"));
@@ -245,6 +268,7 @@ describe("callsSlice", () => {
 
       expect(state.systemIds).toEqual([]);
       expect(state.talkgroupIds).toEqual([]);
+      expect(state.unitIds).toEqual([]);
       expect(state.dateFrom).toBeUndefined();
       expect(state.dateTo).toBeUndefined();
       expect(state.sort).toBe("desc");

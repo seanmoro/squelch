@@ -1031,19 +1031,25 @@ func buildCFGPayload(ctx context.Context, queries *db.Queries, grants []systemGr
 		LedColor    string `json:"ledColor,omitempty"`
 		Frequency   *int64 `json:"frequency,omitempty"`
 	}
+	type unitCfg struct {
+		ID     int64  `json:"id"`
+		UnitID int64  `json:"unitId"`
+		Label  string `json:"label,omitempty"`
+	}
 	type sysCfg struct {
-		ID         int64   `json:"id"`
-		SystemID   int64   `json:"systemId"`
-		Label      string  `json:"label"`
-		LedColor   string  `json:"ledColor,omitempty"`
-		Talkgroups []tgCfg `json:"talkgroups"`
+		ID         int64     `json:"id"`
+		SystemID   int64     `json:"systemId"`
+		Label      string    `json:"label"`
+		LedColor   string    `json:"ledColor,omitempty"`
+		Talkgroups []tgCfg   `json:"talkgroups"`
+		Units      []unitCfg `json:"units"`
 	}
 	sysCfgs := []sysCfg{} // never nil — serialises as [] not null
 	for _, s := range systems {
 		if !systemInGrants(grants, s.ID) {
 			continue
 		}
-		sc := sysCfg{ID: s.ID, SystemID: s.SystemID, Label: s.Label, Talkgroups: []tgCfg{}}
+		sc := sysCfg{ID: s.ID, SystemID: s.SystemID, Label: s.Label, Talkgroups: []tgCfg{}, Units: []unitCfg{}}
 		if s.Led.Valid {
 			sc.LedColor = s.Led.String
 		}
@@ -1076,6 +1082,19 @@ func buildCFGPayload(ctx context.Context, queries *db.Queries, grants []systemGr
 				t.Frequency = &freq
 			}
 			sc.Talkgroups = append(sc.Talkgroups, t)
+		}
+		// Units are system-scoped (no per-talkgroup grants). Include whenever
+		// the listener can hear the system.
+		units, err := queries.ListUnitsBySystem(ctx, s.ID)
+		if err != nil && !errors.Is(err, sql.ErrNoRows) {
+			return nil, err
+		}
+		for _, u := range units {
+			uc := unitCfg{ID: u.ID, UnitID: u.UnitID}
+			if u.Label.Valid {
+				uc.Label = u.Label.String
+			}
+			sc.Units = append(sc.Units, uc)
 		}
 		sysCfgs = append(sysCfgs, sc)
 	}

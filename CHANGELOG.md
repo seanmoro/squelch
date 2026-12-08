@@ -13,6 +13,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
   transcribed calls for RID → apparatus labels (confidence / n / share), then
   Accept (`units` fill only) or Ignore. Proposals are stored for review; they
   are not auto-imported.
+- **Call Search Unit filter.** Filter archive results by radio ID (RID) or
+  unit alias. Units from each system appear in Search Calls; the API accepts
+  `unit_ids` (matches `source` or `sources_json`).
 - **faster-whisper as a first-class transcription engine.** Admin detects
   go-whisper vs faster-whisper from the sidecar, shows the real engine and
   live model in the Transcription banner, and switches the Models catalogue

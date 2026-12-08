@@ -82,6 +82,10 @@ const testConfig: ScannerConfig = {
           ledColor: "#ff0000",
         },
       ],
+      units: [
+        { id: 1, unitId: 3228192, label: "Engine 213" },
+        { id: 2, unitId: 3903673, label: "Ladder 259" },
+      ],
     },
     {
       id: 2,
@@ -194,6 +198,13 @@ describe("SearchPanel", () => {
       expect(screen.getByText("System Beta")).toBeInTheDocument();
     });
 
+    it("unit checkbox filters show RID and alias from config", () => {
+      renderPanel({ scanner: scannerState() });
+      fireEvent.click(screen.getByRole("button", { name: /^Unit/i }));
+      expect(screen.getByText("Engine 213 (3228192)")).toBeInTheDocument();
+      expect(screen.getByText("Ladder 259 (3903673)")).toBeInTheDocument();
+    });
+
     it("sort dropdown has 'Newest first' and 'Oldest first' options", () => {
       renderPanel({ scanner: scannerState() });
       const sortSelect = screen.getByDisplayValue("Newest first");
@@ -228,6 +239,7 @@ describe("SearchPanel", () => {
           talkgroupIds: [],
           groupFilters: [],
           tagFilters: [],
+          unitIds: [],
           sort: "desc",
           page: 1,
           limit: 25,

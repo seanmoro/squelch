@@ -22,10 +22,12 @@ import {
   toggleTalkgroupFilter,
   toggleGroupFilter,
   toggleTagFilter,
+  toggleUnitFilter,
   setSystemFilters,
   setTalkgroupFilters,
   setGroupFilters,
   setTagFilters,
+  setUnitFilters,
   setDateFrom,
   setDateTo,
   setSort,
@@ -76,6 +78,11 @@ function formatTalkgroupLabelName(
     cleanName ||
     (talkgroupId != null ? `TGID: ${talkgroupId}` : "(Unnamed Talkgroup)")
   );
+}
+
+function formatUnitLabel(unitId: number, label?: string): string {
+  const clean = (label ?? "").trim();
+  return clean ? `${clean} (${unitId})` : String(unitId);
 }
 
 // ── Filter section ────────────────────────────────────────────────────────────
@@ -186,6 +193,7 @@ export default function SearchPanel({ isOpen, onClose }: SearchPanelProps) {
   const [talkgroupFilterSearch, setTalkgroupFilterSearch] = useState("");
   const [groupFilterSearch, setGroupFilterSearch] = useState("");
   const [tagFilterSearch, setTagFilterSearch] = useState("");
+  const [unitFilterSearch, setUnitFilterSearch] = useState("");
 
   const systems = useMemo(() => config?.systems ?? [], [config]);
 
@@ -193,6 +201,16 @@ export default function SearchPanel({ isOpen, onClose }: SearchPanelProps) {
     return systems.flatMap((sys) =>
       (sys.talkgroups ?? []).map((tg) => ({
         ...tg,
+        systemId: sys.id,
+        systemLabel: sys.label,
+      })),
+    );
+  }, [systems]);
+
+  const allUnits = useMemo(() => {
+    return systems.flatMap((sys) =>
+      (sys.units ?? []).map((u) => ({
+        ...u,
         systemId: sys.id,
         systemLabel: sys.label,
       })),
@@ -214,6 +232,7 @@ export default function SearchPanel({ isOpen, onClose }: SearchPanelProps) {
   const selectedTalkgroupIds = filters.talkgroupIds;
   const selectedGroups = filters.groupFilters;
   const selectedTags = filters.tagFilters;
+  const selectedUnitIds = filters.unitIds;
 
   const matchWith = useCallback(
     (
@@ -337,6 +356,10 @@ export default function SearchPanel({ isOpen, onClose }: SearchPanelProps) {
     () => allTalkgroups.filter((tg) => availableTalkgroupIds.has(tg.id)),
     [allTalkgroups, availableTalkgroupIds],
   );
+  const availableUnits = useMemo(() => {
+    if (selectedSystemIds.length === 0) return allUnits;
+    return allUnits.filter((u) => selectedSystemIds.includes(u.systemId));
+  }, [allUnits, selectedSystemIds]);
 
   const filteredSystems = useMemo(() => {
     const q = systemFilterSearch.trim().toLowerCase();
@@ -370,6 +393,16 @@ export default function SearchPanel({ isOpen, onClose }: SearchPanelProps) {
     if (!q) return availableTags;
     return availableTags.filter((t) => t.toLowerCase().includes(q));
   }, [availableTags, tagFilterSearch]);
+
+  const filteredUnits = useMemo(() => {
+    const q = unitFilterSearch.trim().toLowerCase();
+    if (!q) return availableUnits;
+    return availableUnits.filter((u) => {
+      const rid = String(u.unitId);
+      const label = (u.label ?? "").toLowerCase();
+      return rid.includes(q) || label.includes(q);
+    });
+  }, [availableUnits, unitFilterSearch]);
 
   // Keep selected filters valid when options are narrowed by other selections.
   // Until the config has arrived there are no options at all, and filters set
@@ -411,6 +444,15 @@ export default function SearchPanel({ isOpen, onClose }: SearchPanelProps) {
     }
   }, [dispatch, optionsReady, selectedTags, availableTags]);
 
+  useEffect(() => {
+    if (allUnits.length === 0) return;
+    const allowed = new Set(availableUnits.map((u) => u.unitId));
+    const cleaned = selectedUnitIds.filter((id) => allowed.has(id));
+    if (cleaned.length !== selectedUnitIds.length) {
+      dispatch(setUnitFilters(cleaned));
+    }
+  }, [dispatch, allUnits.length, availableUnits, selectedUnitIds]);
+
   // Build query params
   const queryParams = useMemo(() => {
     const params: CallSearchParams = {
@@ -418,6 +460,7 @@ export default function SearchPanel({ isOpen, onClose }: SearchPanelProps) {
       talkgroupIds: filters.talkgroupIds,
       groupFilters: filters.groupFilters,
       tagFilters: filters.tagFilters,
+      unitIds: filters.unitIds,
       transcript: filters.transcript,
       page: filters.page,
       limit: filters.limit,
@@ -468,6 +511,7 @@ export default function SearchPanel({ isOpen, onClose }: SearchPanelProps) {
     if (filters.talkgroupIds.length > 0) count++;
     if (filters.groupFilters.length > 0) count++;
     if (filters.tagFilters.length > 0) count++;
+    if (filters.unitIds.length > 0) count++;
     if (filters.dateFrom) count++;
     if (filters.dateTo) count++;
     if (filters.bookmarkedOnly) count++;
@@ -720,6 +764,48 @@ export default function SearchPanel({ isOpen, onClose }: SearchPanelProps) {
                     label={t}
                   />
                 ))}
+              </div>
+            </FilterSection>
+
+            {/* Unit (RID / alias) */}
+            <FilterSection
+              sectionId="unit"
+              label="Unit"
+              count={filters.unitIds.length}
+              isOpen={openFilterSection === "unit"}
+              onToggle={handleToggleSection}
+              onClear={() => dispatch(setUnitFilters([]))}
+            >
+              <input
+                type="text"
+                className="input input-xs w-full mb-2"
+                placeholder="Search RID or alias..."
+                value={unitFilterSearch}
+                onChange={(e) => setUnitFilterSearch(e.target.value)}
+                aria-label="Search units by RID or alias"
+              />
+              <div className="max-h-56 overflow-y-auto pr-1 space-y-0.5">
+                {filteredUnits.length === 0 ? (
+                  <p className="px-1 py-1 text-xs text-base-content/50">
+                    {allUnits.length === 0
+                      ? "No units yet. Add labels under Admin → Systems → Units."
+                      : "No units match."}
+                  </p>
+                ) : (
+                  filteredUnits.map((u) => (
+                    <CheckItem
+                      key={`${u.systemId}-${u.unitId}`}
+                      checked={filters.unitIds.includes(u.unitId)}
+                      onChange={() => dispatch(toggleUnitFilter(u.unitId))}
+                      label={formatUnitLabel(u.unitId, u.label)}
+                      title={
+                        u.systemLabel
+                          ? `${formatUnitLabel(u.unitId, u.label)} · ${u.systemLabel}`
+                          : formatUnitLabel(u.unitId, u.label)
+                      }
+                    />
+                  ))
+                )}
               </div>
             </FilterSection>
 
