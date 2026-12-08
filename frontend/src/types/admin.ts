@@ -328,6 +328,45 @@ export interface KeywordAlertDryRunResult {
   matched: string[];
 }
 
+/** Scored RID → apparatus label proposal from transcript co-occurrence. */
+export type UnitAliasProposalStatus =
+  | "suggest"
+  | "confirm"
+  | "conflict"
+  | "ignored"
+  | "accepted";
+
+export interface AdminUnitAliasProposal {
+  id: number;
+  systemId: number;
+  unitId: number;
+  label: string;
+  n: number;
+  w: number;
+  share: number;
+  nAlt: number;
+  confidence: number;
+  status: UnitAliasProposalStatus;
+  exampleCallIds: number[];
+  generatedAt: number;
+  decidedAt: number | null;
+}
+
+export interface UnitAliasRescanResult {
+  ok: boolean;
+  scannedCalls: number;
+  evidence: number;
+  proposals: number;
+  generatedAt: number;
+  lookbackDays: number;
+  limit: number;
+}
+
+export interface UnitAliasAcceptResult {
+  proposal: AdminUnitAliasProposal;
+  import: ImportApplyResult;
+}
+
 export interface AdminSetting {
   key: string;
   value: string;

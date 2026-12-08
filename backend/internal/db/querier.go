@@ -68,6 +68,7 @@ type Querier interface {
 	DeleteLogsBefore(ctx context.Context, before int64) (int64, error)
 	DeleteSharedLink(ctx context.Context, id int64) error
 	DeleteSharedLinkByCallID(ctx context.Context, callID int64) error
+	DeleteStaleOpenUnitAliasProposals(ctx context.Context, arg DeleteStaleOpenUnitAliasProposalsParams) error
 	DeleteSystem(ctx context.Context, id int64) error
 	DeleteTRInstance(ctx context.Context, id int64) error
 	DeleteTag(ctx context.Context, id int64) error
@@ -119,6 +120,7 @@ type Querier interface {
 	GetTranscriptionByCallID(ctx context.Context, callID int64) (Transcription, error)
 	GetTranscriptionJob(ctx context.Context, callID int64) (TranscriptionJob, error)
 	GetUnit(ctx context.Context, id int64) (Unit, error)
+	GetUnitAliasProposal(ctx context.Context, id int64) (UnitAliasProposal, error)
 	GetUnitBySystemAndUnitID(ctx context.Context, arg GetUnitBySystemAndUnitIDParams) (Unit, error)
 	GetUser(ctx context.Context, id int64) (User, error)
 	GetUserByUsername(ctx context.Context, username string) (User, error)
@@ -172,8 +174,10 @@ type Querier interface {
 	ListTags(ctx context.Context) ([]Tag, error)
 	ListTagsWithUsage(ctx context.Context) ([]ListTagsWithUsageRow, error)
 	ListTalkgroupsBySystem(ctx context.Context, systemID int64) ([]Talkgroup, error)
+	ListTranscribedCallsForAliasScan(ctx context.Context, arg ListTranscribedCallsForAliasScanParams) ([]ListTranscribedCallsForAliasScanRow, error)
 	// Recent jobs with the call they belong to; an empty status lists them all.
 	ListTranscriptionJobs(ctx context.Context, arg ListTranscriptionJobsParams) ([]ListTranscriptionJobsRow, error)
+	ListUnitAliasProposalsBySystem(ctx context.Context, systemID int64) ([]UnitAliasProposal, error)
 	ListUnitsBySystem(ctx context.Context, systemID int64) ([]Unit, error)
 	// One row per account that has ever signed in (within the token retention
 	// window): where it was last seen, when, and how many devices can still
@@ -220,6 +224,7 @@ type Querier interface {
 	UpdateTag(ctx context.Context, arg UpdateTagParams) error
 	UpdateTalkgroup(ctx context.Context, arg UpdateTalkgroupParams) error
 	UpdateUnit(ctx context.Context, arg UpdateUnitParams) error
+	UpdateUnitAliasProposalStatus(ctx context.Context, arg UpdateUnitAliasProposalStatusParams) error
 	UpdateUser(ctx context.Context, arg UpdateUserParams) error
 	UpdateUserPassword(ctx context.Context, arg UpdateUserPasswordParams) error
 	UpdateUserPreferences(ctx context.Context, arg UpdateUserPreferencesParams) error
@@ -230,6 +235,7 @@ type Querier interface {
 	// A call handed to the transcriber (again): back to queued with a clean slate.
 	UpsertTranscriptionJob(ctx context.Context, arg UpsertTranscriptionJobParams) error
 	UpsertUnit(ctx context.Context, arg UpsertUnitParams) error
+	UpsertUnitAliasProposal(ctx context.Context, arg UpsertUnitAliasProposalParams) error
 }
 
 var _ Querier = (*Queries)(nil)

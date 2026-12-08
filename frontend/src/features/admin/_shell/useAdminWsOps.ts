@@ -64,6 +64,10 @@ import type {
   AdminKeywordTargetInput,
   AdminKeywordTargetUpdate,
   KeywordAlertDryRunResult,
+  AdminUnitAliasProposal,
+  UnitAliasProposalStatus,
+  UnitAliasRescanResult,
+  UnitAliasAcceptResult,
 } from "@/types";
 
 // ─── Payload types ──────────────────────────────────────────────────────────
@@ -559,6 +563,43 @@ export function useKeywordAlertDryRunMutation() {
     KeywordAlertDryRunResult,
     { text: string; systemId: number; talkgroupId: number }
   >("keywordAlerts.test");
+}
+
+// ─── Unit alias proposals ───────────────────────────────────────────────────
+
+export function useListUnitAliasProposalsQuery(
+  systemId: number | undefined,
+  statuses?: UnitAliasProposalStatus[],
+  options?: { skip?: boolean },
+) {
+  return useWsQuery<AdminUnitAliasProposal[]>(
+    "unitAlias.proposals.list",
+    systemId === undefined
+      ? undefined
+      : { systemId, ...(statuses && statuses.length > 0 ? { statuses } : {}) },
+    "unitAlias.updated",
+    undefined,
+    { skip: options?.skip ?? systemId === undefined },
+  );
+}
+
+export function useAcceptUnitAliasProposalMutation() {
+  return useWsMutation<UnitAliasAcceptResult, number>("unitAlias.proposals.accept", {
+    transformArg: (id) => ({ id }),
+  });
+}
+
+export function useIgnoreUnitAliasProposalMutation() {
+  return useWsMutation<AdminUnitAliasProposal, number>("unitAlias.proposals.ignore", {
+    transformArg: (id) => ({ id }),
+  });
+}
+
+export function useRescanUnitAliasProposalsMutation() {
+  return useWsMutation<
+    UnitAliasRescanResult,
+    { systemId: number; lookbackDays?: number; limit?: number }
+  >("unitAlias.proposals.rescan");
 }
 
 // ─── Config ─────────────────────────────────────────────────────────────────

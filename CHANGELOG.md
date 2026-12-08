@@ -9,6 +9,10 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Unit alias proposals in Admin.** Under **Admin → Unit aliases**, rescan
+  transcribed calls for RID → apparatus labels (confidence / n / share), then
+  Accept (`units` fill only) or Ignore. Proposals are stored for review; they
+  are not auto-imported.
 - **faster-whisper as a first-class transcription engine.** Admin detects
   go-whisper vs faster-whisper from the sidecar, shows the real engine and
   live model in the Transcription banner, and switches the Models catalogue

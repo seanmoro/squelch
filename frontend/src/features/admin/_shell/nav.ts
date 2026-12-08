@@ -13,6 +13,7 @@ import {
   Send,
   Settings,
   Share2,
+  Tags,
   Users,
   Wrench,
 } from "lucide-react";
@@ -94,6 +95,13 @@ export const NAV_GROUPS: readonly NavGroup[] = [
         short: "Systems",
         icon: Radio,
         keywords: "talkgroups units blacklist",
+      },
+      {
+        to: "/admin/unit-aliases",
+        label: "Unit aliases",
+        short: "Aliases",
+        icon: Tags,
+        keywords: "unit alias rid apparatus engine ladder label proposal",
       },
       {
         to: "/admin/groups",

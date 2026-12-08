@@ -271,6 +271,22 @@ type Unit struct {
 	Order    int64          `db:"order" json:"order"`
 }
 
+type UnitAliasProposal struct {
+	ID                 int64         `db:"id" json:"id"`
+	SystemID           int64         `db:"system_id" json:"system_id"`
+	UnitID             int64         `db:"unit_id" json:"unit_id"`
+	Label              string        `db:"label" json:"label"`
+	N                  int64         `db:"n" json:"n"`
+	W                  float64       `db:"w" json:"w"`
+	Share              float64       `db:"share" json:"share"`
+	NAlt               int64         `db:"n_alt" json:"n_alt"`
+	Confidence         float64       `db:"confidence" json:"confidence"`
+	Status             string        `db:"status" json:"status"`
+	ExampleCallIdsJson string        `db:"example_call_ids_json" json:"example_call_ids_json"`
+	GeneratedAt        int64         `db:"generated_at" json:"generated_at"`
+	DecidedAt          sql.NullInt64 `db:"decided_at" json:"decided_at"`
+}
+
 type User struct {
 	ID                 int64          `db:"id" json:"id"`
 	Username           string         `db:"username" json:"username"`

@@ -72,6 +72,7 @@ export function useAdminWebSocket(): void {
           "downstreams.updated": ["Downstreams"],
           "webhooks.updated": ["Webhooks"],
           "keywordAlerts.updated": ["KeywordAlerts"],
+          "unitAlias.updated": ["UnitAlias"],
           // Not "tr.*": those are MQTT frames for the live dashboard.
           "trinstances.updated": ["TrInstances"],
           "config.updated": ["Config"],

@@ -51,6 +51,7 @@ func TestAdminOpHandlers_CoversEveryWireOp(t *testing.T) {
 		"keywordAlerts.targets.create", "keywordAlerts.targets.delete", "keywordAlerts.targets.list", "keywordAlerts.targets.test", "keywordAlerts.targets.update",
 		"keywordAlerts.test",
 		"lockouts.clear", "lockouts.list",
+		"unitAlias.proposals.accept", "unitAlias.proposals.ignore", "unitAlias.proposals.list", "unitAlias.proposals.rescan",
 		"logs.audit", "logs.counts", "logs.level", "logs.query",
 		"radioreference.apply",
 		"sessions.list", "sessions.revoke",
