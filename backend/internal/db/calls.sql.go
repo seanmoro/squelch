@@ -31,12 +31,21 @@ WHERE
     AND (?2 IS NULL OR instr(',' || ?2 || ',', ',' || c.talkgroup_id || ',') > 0)
     AND (?3 IS NULL OR instr(',' || ?3 || ',', ',' || tg.group_id || ',') > 0)
     AND (?4 IS NULL OR instr(',' || ?4 || ',', ',' || tg.tag_id || ',') > 0)
-    AND (?5    IS NULL OR c.date_time    >= ?5)
-    AND (?6      IS NULL OR c.date_time    <= ?6)
-    AND (?7 IS NULL OR EXISTS (
-        SELECT 1 FROM bookmarks b WHERE b.call_id = c.id AND b.user_id = ?7
+    AND (?5 IS NULL OR instr(',' || ?5 || ',', ',' || c.source || ',') > 0
+        OR (
+            c.sources_json IS NOT NULL AND c.sources_json <> ''
+            AND EXISTS (
+                SELECT 1 FROM json_each(c.sources_json) AS j
+                WHERE json_extract(j.value, '$.src') IS NOT NULL
+                  AND instr(',' || ?5 || ',', ',' || json_extract(j.value, '$.src') || ',') > 0
+            )
+        ))
+    AND (?6    IS NULL OR c.date_time    >= ?6)
+    AND (?7      IS NULL OR c.date_time    <= ?7)
+    AND (?8 IS NULL OR EXISTS (
+        SELECT 1 FROM bookmarks b WHERE b.call_id = c.id AND b.user_id = ?8
     ))
-    AND (?8   IS NULL OR tr.text LIKE '%' || ?8 || '%')
+    AND (?9   IS NULL OR tr.text LIKE '%' || ?9 || '%')
 `
 
 type CountCallsFilteredParams struct {
@@ -44,6 +53,7 @@ type CountCallsFilteredParams struct {
 	TalkgroupIdsCsv interface{} `db:"talkgroup_ids_csv" json:"talkgroup_ids_csv"`
 	GroupIdsCsv     interface{} `db:"group_ids_csv" json:"group_ids_csv"`
 	TagIdsCsv       interface{} `db:"tag_ids_csv" json:"tag_ids_csv"`
+	UnitIdsCsv      interface{} `db:"unit_ids_csv" json:"unit_ids_csv"`
 	DateFrom        interface{} `db:"date_from" json:"date_from"`
 	DateTo          interface{} `db:"date_to" json:"date_to"`
 	BookmarkUserID  interface{} `db:"bookmark_user_id" json:"bookmark_user_id"`
@@ -56,6 +66,7 @@ func (q *Queries) CountCallsFiltered(ctx context.Context, arg CountCallsFiltered
 		arg.TalkgroupIdsCsv,
 		arg.GroupIdsCsv,
 		arg.TagIdsCsv,
+		arg.UnitIdsCsv,
 		arg.DateFrom,
 		arg.DateTo,
 		arg.BookmarkUserID,
@@ -381,15 +392,24 @@ WHERE
     AND (?2 IS NULL OR instr(',' || ?2 || ',', ',' || c.talkgroup_id || ',') > 0)
     AND (?3 IS NULL OR instr(',' || ?3 || ',', ',' || tg.group_id || ',') > 0)
     AND (?4 IS NULL OR instr(',' || ?4 || ',', ',' || tg.tag_id || ',') > 0)
-    AND (?5    IS NULL OR c.date_time    >= ?5)
-    AND (?6      IS NULL OR c.date_time    <= ?6)
-    AND (?7 IS NULL OR EXISTS (
-        SELECT 1 FROM bookmarks b WHERE b.call_id = c.id AND b.user_id = ?7
+    AND (?5 IS NULL OR instr(',' || ?5 || ',', ',' || c.source || ',') > 0
+        OR (
+            c.sources_json IS NOT NULL AND c.sources_json <> ''
+            AND EXISTS (
+                SELECT 1 FROM json_each(c.sources_json) AS j
+                WHERE json_extract(j.value, '$.src') IS NOT NULL
+                  AND instr(',' || ?5 || ',', ',' || json_extract(j.value, '$.src') || ',') > 0
+            )
+        ))
+    AND (?6    IS NULL OR c.date_time    >= ?6)
+    AND (?7      IS NULL OR c.date_time    <= ?7)
+    AND (?8 IS NULL OR EXISTS (
+        SELECT 1 FROM bookmarks b WHERE b.call_id = c.id AND b.user_id = ?8
     ))
-    AND (?8   IS NULL OR tr.text LIKE '%' || ?8 || '%')
+    AND (?9   IS NULL OR tr.text LIKE '%' || ?9 || '%')
 ORDER BY c.date_time DESC
-LIMIT  ?10
-OFFSET ?9
+LIMIT  ?11
+OFFSET ?10
 `
 
 type ListCallsParams struct {
@@ -397,6 +417,7 @@ type ListCallsParams struct {
 	TalkgroupIdsCsv interface{}   `db:"talkgroup_ids_csv" json:"talkgroup_ids_csv"`
 	GroupIdsCsv     interface{}   `db:"group_ids_csv" json:"group_ids_csv"`
 	TagIdsCsv       interface{}   `db:"tag_ids_csv" json:"tag_ids_csv"`
+	UnitIdsCsv      interface{}   `db:"unit_ids_csv" json:"unit_ids_csv"`
 	DateFrom        interface{}   `db:"date_from" json:"date_from"`
 	DateTo          interface{}   `db:"date_to" json:"date_to"`
 	BookmarkUserID  interface{}   `db:"bookmark_user_id" json:"bookmark_user_id"`
@@ -411,6 +432,7 @@ func (q *Queries) ListCalls(ctx context.Context, arg ListCallsParams) ([]Call, e
 		arg.TalkgroupIdsCsv,
 		arg.GroupIdsCsv,
 		arg.TagIdsCsv,
+		arg.UnitIdsCsv,
 		arg.DateFrom,
 		arg.DateTo,
 		arg.BookmarkUserID,
@@ -470,15 +492,24 @@ WHERE
     AND (?2 IS NULL OR instr(',' || ?2 || ',', ',' || c.talkgroup_id || ',') > 0)
     AND (?3 IS NULL OR instr(',' || ?3 || ',', ',' || tg.group_id || ',') > 0)
     AND (?4 IS NULL OR instr(',' || ?4 || ',', ',' || tg.tag_id || ',') > 0)
-    AND (?5    IS NULL OR c.date_time    >= ?5)
-    AND (?6      IS NULL OR c.date_time    <= ?6)
-    AND (?7 IS NULL OR EXISTS (
-        SELECT 1 FROM bookmarks b WHERE b.call_id = c.id AND b.user_id = ?7
+    AND (?5 IS NULL OR instr(',' || ?5 || ',', ',' || c.source || ',') > 0
+        OR (
+            c.sources_json IS NOT NULL AND c.sources_json <> ''
+            AND EXISTS (
+                SELECT 1 FROM json_each(c.sources_json) AS j
+                WHERE json_extract(j.value, '$.src') IS NOT NULL
+                  AND instr(',' || ?5 || ',', ',' || json_extract(j.value, '$.src') || ',') > 0
+            )
+        ))
+    AND (?6    IS NULL OR c.date_time    >= ?6)
+    AND (?7      IS NULL OR c.date_time    <= ?7)
+    AND (?8 IS NULL OR EXISTS (
+        SELECT 1 FROM bookmarks b WHERE b.call_id = c.id AND b.user_id = ?8
     ))
-    AND (?8   IS NULL OR tr.text LIKE '%' || ?8 || '%')
+    AND (?9   IS NULL OR tr.text LIKE '%' || ?9 || '%')
 ORDER BY c.date_time ASC
-LIMIT  ?10
-OFFSET ?9
+LIMIT  ?11
+OFFSET ?10
 `
 
 type ListCallsAscParams struct {
@@ -486,6 +517,7 @@ type ListCallsAscParams struct {
 	TalkgroupIdsCsv interface{}   `db:"talkgroup_ids_csv" json:"talkgroup_ids_csv"`
 	GroupIdsCsv     interface{}   `db:"group_ids_csv" json:"group_ids_csv"`
 	TagIdsCsv       interface{}   `db:"tag_ids_csv" json:"tag_ids_csv"`
+	UnitIdsCsv      interface{}   `db:"unit_ids_csv" json:"unit_ids_csv"`
 	DateFrom        interface{}   `db:"date_from" json:"date_from"`
 	DateTo          interface{}   `db:"date_to" json:"date_to"`
 	BookmarkUserID  interface{}   `db:"bookmark_user_id" json:"bookmark_user_id"`
@@ -500,6 +532,7 @@ func (q *Queries) ListCallsAsc(ctx context.Context, arg ListCallsAscParams) ([]C
 		arg.TalkgroupIdsCsv,
 		arg.GroupIdsCsv,
 		arg.TagIdsCsv,
+		arg.UnitIdsCsv,
 		arg.DateFrom,
 		arg.DateTo,
 		arg.BookmarkUserID,

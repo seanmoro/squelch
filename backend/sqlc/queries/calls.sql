@@ -20,6 +20,15 @@ WHERE
     AND (sqlc.narg('talkgroup_ids_csv') IS NULL OR instr(',' || sqlc.narg('talkgroup_ids_csv') || ',', ',' || c.talkgroup_id || ',') > 0)
     AND (sqlc.narg('group_ids_csv') IS NULL OR instr(',' || sqlc.narg('group_ids_csv') || ',', ',' || tg.group_id || ',') > 0)
     AND (sqlc.narg('tag_ids_csv') IS NULL OR instr(',' || sqlc.narg('tag_ids_csv') || ',', ',' || tg.tag_id || ',') > 0)
+    AND (sqlc.narg('unit_ids_csv') IS NULL OR instr(',' || sqlc.narg('unit_ids_csv') || ',', ',' || c.source || ',') > 0
+        OR (
+            c.sources_json IS NOT NULL AND c.sources_json <> ''
+            AND EXISTS (
+                SELECT 1 FROM json_each(c.sources_json) AS j
+                WHERE json_extract(j.value, '$.src') IS NOT NULL
+                  AND instr(',' || sqlc.narg('unit_ids_csv') || ',', ',' || json_extract(j.value, '$.src') || ',') > 0
+            )
+        ))
     AND (sqlc.narg('date_from')    IS NULL OR c.date_time    >= sqlc.narg('date_from'))
     AND (sqlc.narg('date_to')      IS NULL OR c.date_time    <= sqlc.narg('date_to'))
     AND (sqlc.narg('bookmark_user_id') IS NULL OR EXISTS (
@@ -40,6 +49,15 @@ WHERE
     AND (sqlc.narg('talkgroup_ids_csv') IS NULL OR instr(',' || sqlc.narg('talkgroup_ids_csv') || ',', ',' || c.talkgroup_id || ',') > 0)
     AND (sqlc.narg('group_ids_csv') IS NULL OR instr(',' || sqlc.narg('group_ids_csv') || ',', ',' || tg.group_id || ',') > 0)
     AND (sqlc.narg('tag_ids_csv') IS NULL OR instr(',' || sqlc.narg('tag_ids_csv') || ',', ',' || tg.tag_id || ',') > 0)
+    AND (sqlc.narg('unit_ids_csv') IS NULL OR instr(',' || sqlc.narg('unit_ids_csv') || ',', ',' || c.source || ',') > 0
+        OR (
+            c.sources_json IS NOT NULL AND c.sources_json <> ''
+            AND EXISTS (
+                SELECT 1 FROM json_each(c.sources_json) AS j
+                WHERE json_extract(j.value, '$.src') IS NOT NULL
+                  AND instr(',' || sqlc.narg('unit_ids_csv') || ',', ',' || json_extract(j.value, '$.src') || ',') > 0
+            )
+        ))
     AND (sqlc.narg('date_from')    IS NULL OR c.date_time    >= sqlc.narg('date_from'))
     AND (sqlc.narg('date_to')      IS NULL OR c.date_time    <= sqlc.narg('date_to'))
     AND (sqlc.narg('bookmark_user_id') IS NULL OR EXISTS (
@@ -60,6 +78,15 @@ WHERE
     AND (sqlc.narg('talkgroup_ids_csv') IS NULL OR instr(',' || sqlc.narg('talkgroup_ids_csv') || ',', ',' || c.talkgroup_id || ',') > 0)
     AND (sqlc.narg('group_ids_csv') IS NULL OR instr(',' || sqlc.narg('group_ids_csv') || ',', ',' || tg.group_id || ',') > 0)
     AND (sqlc.narg('tag_ids_csv') IS NULL OR instr(',' || sqlc.narg('tag_ids_csv') || ',', ',' || tg.tag_id || ',') > 0)
+    AND (sqlc.narg('unit_ids_csv') IS NULL OR instr(',' || sqlc.narg('unit_ids_csv') || ',', ',' || c.source || ',') > 0
+        OR (
+            c.sources_json IS NOT NULL AND c.sources_json <> ''
+            AND EXISTS (
+                SELECT 1 FROM json_each(c.sources_json) AS j
+                WHERE json_extract(j.value, '$.src') IS NOT NULL
+                  AND instr(',' || sqlc.narg('unit_ids_csv') || ',', ',' || json_extract(j.value, '$.src') || ',') > 0
+            )
+        ))
     AND (sqlc.narg('date_from')    IS NULL OR c.date_time    >= sqlc.narg('date_from'))
     AND (sqlc.narg('date_to')      IS NULL OR c.date_time    <= sqlc.narg('date_to'))
     AND (sqlc.narg('bookmark_user_id') IS NULL OR EXISTS (

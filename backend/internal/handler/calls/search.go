@@ -34,6 +34,7 @@ import (
 //	@Param			limit			query	int		false	"Results per page (max 100)"	default(25)
 //	@Param			bookmarked_only	query	bool	false	"Show only bookmarked calls"
 //	@Param			transcript		query	string	false	"Filter by transcript text (partial match)"
+//	@Param			unit_ids		query	string	false	"CSV radio unit IDs / RIDs (matches call source or sources_json)"
 //	@Success		200	{object}	CallSearchResponse	"Paginated call results"
 //	@Failure		400	{object}	ErrorResponse		"Invalid query parameter"
 //	@Failure		401	{object}	ErrorResponse		"Authentication required (publicAccess disabled)"
@@ -169,10 +170,21 @@ func (h *Handler) GetCalls(c *gin.Context) {
 		return
 	}
 
+	rawUnitIDs := c.Query("unit_ids")
+	if rawUnitIDs == "" {
+		rawUnitIDs = c.Query("unit_id")
+	}
+	unitIDs, err := parseCSVInt64(rawUnitIDs)
+	if err != nil {
+		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid unit_ids"})
+		return
+	}
+
 	systemIDsCSV := toCSVFilter(systemIDs)
 	talkgroupIDsCSV := toCSVFilter(talkgroupIDs)
 	groupIDsCSV := toCSVFilter(groupIDs)
 	tagIDsCSV := toCSVFilter(tagIDs)
+	unitIDsCSV := toCSVFilter(unitIDs)
 
 	var transcript interface{}
 	if v := c.Query("transcript"); v != "" {
@@ -248,6 +260,7 @@ func (h *Handler) GetCalls(c *gin.Context) {
 		TalkgroupIdsCsv: talkgroupIDsCSV,
 		GroupIdsCsv:     groupIDsCSV,
 		TagIdsCsv:       tagIDsCSV,
+		UnitIdsCsv:      unitIDsCSV,
 		DateFrom:        dateFrom,
 		DateTo:          dateTo,
 		BookmarkUserID:  bookmarkUserID,
@@ -266,6 +279,7 @@ func (h *Handler) GetCalls(c *gin.Context) {
 		TalkgroupIdsCsv: talkgroupIDsCSV,
 		GroupIdsCsv:     groupIDsCSV,
 		TagIdsCsv:       tagIDsCSV,
+		UnitIdsCsv:      unitIDsCSV,
 		DateFrom:        dateFrom,
 		DateTo:          dateTo,
 		BookmarkUserID:  bookmarkUserID,

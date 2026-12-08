@@ -39,6 +39,8 @@ export interface CallSearchParams {
   talkgroupIds?: number[];
   groupFilters?: string[];
   tagFilters?: string[];
+  /** Radio unit IDs (RIDs) to match against call source / sources_json. */
+  unitIds?: number[];
   transcript?: string;
   dateFrom?: number;
   dateTo?: number;
@@ -72,6 +74,10 @@ const callsApi = api.injectEndpoints({
             params.tagFilters && params.tagFilters.length > 0
               ? params.tagFilters.join(",")
               : undefined,
+          unit_ids:
+            params.unitIds && params.unitIds.length > 0
+              ? params.unitIds.join(",")
+              : undefined,
           transcript: params.transcript,
           date_from: params.dateFrom,
           date_to: params.dateTo,
@@ -95,6 +101,7 @@ interface SearchFilters {
   talkgroupIds: number[];
   groupFilters: string[];
   tagFilters: string[];
+  unitIds: number[];
   dateFrom?: string;
   dateTo?: string;
   sort: "asc" | "desc";
@@ -110,6 +117,7 @@ const initialState: SearchFilters = {
   talkgroupIds: [],
   groupFilters: [],
   tagFilters: [],
+  unitIds: [],
   sort: "desc",
   page: 1,
   limit: 25,
@@ -157,6 +165,15 @@ export const callsSlice = createSlice({
       }
       state.page = 1;
     },
+    toggleUnitFilter(state, action: PayloadAction<number>) {
+      const id = action.payload;
+      if (state.unitIds.includes(id)) {
+        state.unitIds = state.unitIds.filter((v) => v !== id);
+      } else {
+        state.unitIds.push(id);
+      }
+      state.page = 1;
+    },
     setSystemFilters(state, action: PayloadAction<number[]>) {
       state.systemIds = [...action.payload];
       state.page = 1;
@@ -171,6 +188,10 @@ export const callsSlice = createSlice({
     },
     setTagFilters(state, action: PayloadAction<string[]>) {
       state.tagFilters = [...action.payload];
+      state.page = 1;
+    },
+    setUnitFilters(state, action: PayloadAction<number[]>) {
+      state.unitIds = [...action.payload];
       state.page = 1;
     },
     setDateFrom(state, action: PayloadAction<string | undefined>) {
@@ -214,10 +235,12 @@ export const {
   toggleTalkgroupFilter,
   toggleGroupFilter,
   toggleTagFilter,
+  toggleUnitFilter,
   setSystemFilters,
   setTalkgroupFilters,
   setGroupFilters,
   setTagFilters,
+  setUnitFilters,
   setDateFrom,
   setDateTo,
   setSort,

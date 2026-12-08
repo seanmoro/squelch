@@ -9,6 +9,17 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ### Added
 
+- **Unit alias proposals in Admin.** Under **Admin → Unit aliases**, rescan
+  transcribed calls for RID → apparatus labels (confidence / n / share), then
+  Accept (`units` fill only) or Ignore. Proposals are stored for review; they
+  are not auto-imported.
+- **Call Search Unit filter.** Filter archive results by radio ID (RID) or
+  unit alias. Units from each system appear in Search Calls; the API accepts
+  `unit_ids` (matches `source` or `sources_json`).
+- **Unit alias Rescan finds more proposals.** Rescan prefers single-RID
+  transcribed calls (so multi-RID traffic does not burn the scan budget),
+  looks back 90 days by default, and skips RIDs that already have a label so
+  newly qualifying radios can enter the inbox after Accept.
 - **faster-whisper as a first-class transcription engine.** Admin detects
   go-whisper vs faster-whisper from the sidecar, shows the real engine and
   live model in the Transcription banner, and switches the Models catalogue

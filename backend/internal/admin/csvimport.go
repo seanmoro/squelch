@@ -245,6 +245,7 @@ func (o *Operations) UnitsImport(ctx context.Context, params json.RawMessage, ca
 	o.audit(ctx, fmt.Sprintf("admin: units imported into system %q by %s: %d created, %d updated, %d unchanged (%s)",
 		system.Label, o.callerName(ctx, callerID), created, updated, unchanged, req.Mode))
 	o.broadcastAdminEvent("units.updated", nil)
+	o.broadcastCFG(ctx)
 	return map[string]any{"ok": true, "created": created, "updated": updated, "unchanged": unchanged}, nil
 }
 

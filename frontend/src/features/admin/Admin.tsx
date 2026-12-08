@@ -50,6 +50,7 @@ import { TrunkRecorderPanel } from "@/features/admin/trunk-recorder";
 import SharedLinksPanel from "@/features/admin/shared-links";
 import TranscriptionPanel from "@/features/admin/transcription";
 import KeywordAlertsPanel from "@/features/admin/keyword-alerts";
+import UnitAliasesPanel from "@/features/admin/unit-aliases";
 
 /** Follows a nav link unless the page has unsaved changes. */
 function useGuardedNavigate() {
@@ -428,6 +429,7 @@ function Shell({ onSignOut }: { onSignOut: () => void }) {
             <Route path="users" element={<UsersPanel />} />
             <Route path="connections" element={<ConnectionsPanel />} />
             <Route path="systems" element={<SystemsPanel />} />
+            <Route path="unit-aliases" element={<UnitAliasesPanel />} />
             <Route path="groups" element={<GroupsTagsPanel />} />
             <Route path="apikeys" element={<ApiKeysPanel />} />
             <Route path="dirmonitors" element={<DirMonitorPanel />} />

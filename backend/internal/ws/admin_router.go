@@ -138,6 +138,12 @@ func (c *Client) adminOpHandlers() map[string]adminOp {
 		"keywordAlerts.targets.test":   o.KeywordTargetsTest,
 		"keywordAlerts.test":           o.KeywordAlertsTest,
 
+		// Unit alias proposals (transcript RID → apparatus label inbox)
+		"unitAlias.proposals.list":   o.UnitAliasProposalsList,
+		"unitAlias.proposals.accept": o.UnitAliasProposalsAccept,
+		"unitAlias.proposals.ignore": o.UnitAliasProposalsIgnore,
+		"unitAlias.proposals.rescan": o.UnitAliasProposalsRescan,
+
 		// Shared Links
 		"shared-links.list":           o.SharedLinksList,
 		"shared-links.delete":         o.SharedLinksDelete,

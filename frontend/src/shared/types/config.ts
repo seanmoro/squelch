@@ -6,6 +6,8 @@ export interface SystemConfig {
   label: string;
   ledColor: string;
   talkgroups: TalkgroupConfig[];
+  /** Radio IDs for Call Search unit filtering; may be empty. */
+  units?: UnitConfig[];
 }
 
 export interface TalkgroupConfig {
@@ -20,6 +22,13 @@ export interface TalkgroupConfig {
   group?: string;
   ledColor: string; // CSS color string
   frequency?: number;
+}
+
+export interface UnitConfig {
+  id: number;
+  unitId: number;
+  /** Apparatus / talker alias when known. */
+  label?: string;
 }
 
 export interface ScannerConfig {
