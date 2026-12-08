@@ -174,6 +174,8 @@ type Querier interface {
 	ListTags(ctx context.Context) ([]Tag, error)
 	ListTagsWithUsage(ctx context.Context) ([]ListTagsWithUsageRow, error)
 	ListTalkgroupsBySystem(ctx context.Context, systemID int64) ([]Talkgroup, error)
+	// Prefer single-RID calls so the LIMIT budget is not burned on multi-RID
+	// traffic the scorer skips (pipeline tier A/B requires one RID).
 	ListTranscribedCallsForAliasScan(ctx context.Context, arg ListTranscribedCallsForAliasScanParams) ([]ListTranscribedCallsForAliasScanRow, error)
 	// Recent jobs with the call they belong to; an empty status lists them all.
 	ListTranscriptionJobs(ctx context.Context, arg ListTranscriptionJobsParams) ([]ListTranscriptionJobsRow, error)
