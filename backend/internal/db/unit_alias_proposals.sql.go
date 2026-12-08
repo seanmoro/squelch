@@ -65,6 +65,18 @@ INNER JOIN transcriptions t ON t.call_id = c.id
 WHERE c.system_id = ?
   AND t.text <> ''
   AND c.date_time >= ?
+  AND (
+    (
+      c.sources_json IS NOT NULL
+      AND trim(c.sources_json) <> ''
+      AND json_array_length(c.sources_json) = 1
+    )
+    OR (
+      (c.sources_json IS NULL OR trim(c.sources_json) = '' OR c.sources_json = '[]')
+      AND c.source IS NOT NULL
+      AND c.source <> 0
+    )
+  )
 ORDER BY c.date_time DESC
 LIMIT ?
 `
@@ -84,6 +96,8 @@ type ListTranscribedCallsForAliasScanRow struct {
 	Transcript  string         `db:"transcript" json:"transcript"`
 }
 
+// Prefer single-RID calls so the LIMIT budget is not burned on multi-RID
+// traffic the scorer skips (pipeline tier A/B requires one RID).
 func (q *Queries) ListTranscribedCallsForAliasScan(ctx context.Context, arg ListTranscribedCallsForAliasScanParams) ([]ListTranscribedCallsForAliasScanRow, error) {
 	rows, err := q.db.QueryContext(ctx, listTranscribedCallsForAliasScan, arg.SystemID, arg.DateTime, arg.Limit)
 	if err != nil {

@@ -92,10 +92,13 @@ export default function UnitAliasesPanel() {
     setRescanning(true);
     try {
       const result = await rescan({ systemId }).unwrap();
+      const inbox = result.inbox ?? result.proposals;
+      const skipped = result.skippedLabeled ?? 0;
       setLastScan(
-        `Scanned ${result.scannedCalls} calls → ${result.proposals} open proposals`,
+        `Scanned ${result.scannedCalls} single-RID calls · ${result.evidence} evidence · ${inbox} in inbox` +
+          (skipped > 0 ? ` · skipped ${skipped} already labeled` : ""),
       );
-      toast.success("Rescan finished");
+      toast.success(inbox > 0 ? `Rescan finished · ${inbox} in inbox` : "Rescan finished · inbox empty");
       refetch();
     } catch (e) {
       toast.error(message(e, "Rescan failed"));

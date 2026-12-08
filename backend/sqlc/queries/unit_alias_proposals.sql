@@ -60,6 +60,8 @@ WHERE system_id = ?
   AND generated_at < ?;
 
 -- name: ListTranscribedCallsForAliasScan :many
+-- Prefer single-RID calls so the LIMIT budget is not burned on multi-RID
+-- traffic the scorer skips (pipeline tier A/B requires one RID).
 SELECT
     c.id,
     c.system_id,
@@ -72,5 +74,17 @@ INNER JOIN transcriptions t ON t.call_id = c.id
 WHERE c.system_id = ?
   AND t.text <> ''
   AND c.date_time >= ?
+  AND (
+    (
+      c.sources_json IS NOT NULL
+      AND trim(c.sources_json) <> ''
+      AND json_array_length(c.sources_json) = 1
+    )
+    OR (
+      (c.sources_json IS NULL OR trim(c.sources_json) = '' OR c.sources_json = '[]')
+      AND c.source IS NOT NULL
+      AND c.source <> 0
+    )
+  )
 ORDER BY c.date_time DESC
 LIMIT ?;

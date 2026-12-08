@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"log/slog"
+	"strings"
 	"time"
 
 	"github.com/revtex/squelch/internal/db"
@@ -16,9 +17,13 @@ const (
 	unitAliasStatusIgnored  = "ignored"
 	unitAliasStatusAccepted = "accepted"
 
-	defaultAliasLookbackDays = 30
-	defaultAliasScanLimit    = 5000
-	maxAliasScanLimit        = 20000
+	// Wider defaults: Trunker-scale archives burn a short window on recent
+	// multi-RID traffic; single-RID filtering (SQL) + 90d/20k keeps room for
+	// more RIDs to reach suggest (n≥2) after earlier ones are accepted.
+	defaultAliasLookbackDays = 90
+	defaultAliasScanLimit    = 20000
+	maxAliasLookbackDays     = 365
+	maxAliasScanLimit        = 50000
 )
 
 // UnitAliasProposalsList returns scored proposals for a system.
@@ -177,8 +182,8 @@ func (o *Operations) UnitAliasProposalsRescan(ctx context.Context, params json.R
 	if req.LookbackDays <= 0 {
 		req.LookbackDays = defaultAliasLookbackDays
 	}
-	if req.LookbackDays > 365 {
-		req.LookbackDays = 365
+	if req.LookbackDays > maxAliasLookbackDays {
+		req.LookbackDays = maxAliasLookbackDays
 	}
 	if req.Limit <= 0 {
 		req.Limit = defaultAliasScanLimit
@@ -196,6 +201,17 @@ func (o *Operations) UnitAliasProposalsRescan(ctx context.Context, params json.R
 	})
 	if err != nil {
 		return nil, fmt.Errorf("scan transcribed calls: %w", err)
+	}
+
+	// RIDs that already have a unit label (accepted or manual) stay out of the
+	// open inbox — fill-only; rescan should surface unlabeled radios instead.
+	labeledRIDs := map[int64]struct{}{}
+	if units, err := o.Queries.ListUnitsBySystem(ctx, req.SystemID); err == nil {
+		for _, u := range units {
+			if u.Label.Valid && strings.TrimSpace(u.Label.String) != "" {
+				labeledRIDs[u.UnitID] = struct{}{}
+			}
+		}
 	}
 
 	var events []unitalias.Evidence
@@ -220,7 +236,12 @@ func (o *Operations) UnitAliasProposalsRescan(ctx context.Context, params json.R
 
 	proposals := unitalias.Score(events, unitalias.DefaultExcludeRIDs)
 	written := 0
+	skippedLabeled := 0
 	for _, p := range proposals {
+		if _, labeled := labeledRIDs[p.UnitID]; labeled {
+			skippedLabeled++
+			continue
+		}
 		examples, _ := json.Marshal(p.ExampleCallIDs)
 		if err := o.Queries.UpsertUnitAliasProposal(ctx, db.UpsertUnitAliasProposalParams{
 			SystemID:           req.SystemID,
@@ -247,25 +268,41 @@ func (o *Operations) UnitAliasProposalsRescan(ctx context.Context, params json.R
 		return nil, fmt.Errorf("prune stale proposals: %w", err)
 	}
 
+	inbox := 0
+	if rows, err := o.Queries.ListUnitAliasProposalsBySystem(ctx, req.SystemID); err == nil {
+		for _, r := range rows {
+			switch r.Status {
+			case unitalias.StatusConfirm, unitalias.StatusSuggest, unitalias.StatusConflict:
+				inbox++
+			}
+		}
+	}
+
 	slog.Info("admin: unit alias rescan",
 		"system_id", req.SystemID,
 		"calls", len(calls),
 		"evidence", len(events),
-		"proposals", written,
+		"scored", len(proposals),
+		"written", written,
+		"skipped_labeled", skippedLabeled,
+		"inbox", inbox,
 		"by", callerID,
 	)
-	o.audit(ctx, fmt.Sprintf("admin: unit alias rescan on system %q by %s: %d calls, %d proposals",
-		system.Label, o.callerName(ctx, callerID), len(calls), written))
+	o.audit(ctx, fmt.Sprintf("admin: unit alias rescan on system %q by %s: %d single-RID calls, %d evidence, %d inbox proposals (%d skipped labeled)",
+		system.Label, o.callerName(ctx, callerID), len(calls), len(events), inbox, skippedLabeled))
 	o.broadcastAdminEvent("unitAlias.updated", nil)
 
 	return map[string]any{
-		"ok":            true,
-		"scannedCalls":  len(calls),
-		"evidence":      len(events),
-		"proposals":     written,
-		"generatedAt":   now,
-		"lookbackDays":  req.LookbackDays,
-		"limit":         req.Limit,
+		"ok":             true,
+		"scannedCalls":   len(calls),
+		"evidence":       len(events),
+		"scored":         len(proposals),
+		"proposals":      written, // newly upserted open rows this pass
+		"skippedLabeled": skippedLabeled,
+		"inbox":          inbox,
+		"generatedAt":    now,
+		"lookbackDays":   req.LookbackDays,
+		"limit":          req.Limit,
 	}, nil
 }
 

@@ -356,7 +356,10 @@ export interface UnitAliasRescanResult {
   ok: boolean;
   scannedCalls: number;
   evidence: number;
+  scored?: number;
   proposals: number;
+  skippedLabeled?: number;
+  inbox?: number;
   generatedAt: number;
   lookbackDays: number;
   limit: number;
